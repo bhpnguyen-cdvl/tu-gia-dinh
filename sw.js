@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tu-gia-dinh-v2';
+const CACHE_NAME = 'tu-gia-dinh-v3';
 const APP_SHELL = [
   './',
   './index.html',

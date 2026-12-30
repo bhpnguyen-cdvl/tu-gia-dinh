@@ -23,8 +23,11 @@
     alertFilter: 'all', // all | expired | soon | dup
     syncStatus: 'local', // local | synced | syncing | dirty | error
     syncTimer: null,
-    undoBatch: null
+    undoBatch: null,
+    deferredInstallPrompt: null
   };
+
+  const INSTALL_GUIDE_KEY = 'tgd_install_guide_dismissed';
 
   const els = {};
 
@@ -92,6 +95,91 @@
 
     updateSyncIndicator();
     render();
+    maybeShowFirstVisitInstallGuide();
+  }
+
+  function isStandalonePwa() {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function maybeShowFirstVisitInstallGuide() {
+    if (isStandalonePwa()) return;
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(INSTALL_GUIDE_KEY) === '1';
+    } catch (_) {}
+    if (dismissed) return;
+    // Slight delay so the main marble screen renders cleanly first
+    setTimeout(() => {
+      if (els.modalBackdrop.classList.contains('hidden')) {
+        openInstallGuideModal(true);
+      }
+    }, 550);
+  }
+
+  function openInstallGuideModal(markOnDismiss = false) {
+    const ua = navigator.userAgent || '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isInApp = /Zalo|FBAN|FBAV|Messenger|Line|Instagram/i.test(ua);
+    const canOneTap = !!state.deferredInstallPrompt;
+
+    const noteHtml = isInApp
+      ? `<div class="callout warn" style="margin-bottom:12px">Bạn đang mở trong ứng dụng chat (Zalo/Facebook...). Hãy bấm dấu <strong>⋮</strong> → chọn <strong>Mở bằng Chrome</strong> trước rồi mới cài thành app nhé!</div>`
+      : isIos
+        ? `<div class="callout info" style="margin-bottom:12px">Trên <strong>iPhone / iPad (Safari)</strong>: bấm nút <strong>Chia sẻ (⎋)</strong> ở dưới → chọn <strong>Thêm vào MH chính</strong>.</div>`
+        : '';
+
+    openModal(
+      '📲 Cài Tủ Gia Đình thành app',
+      `
+        <div class="install-hero">
+          <img src="./icons/icon-192.png" alt="Icon Tủ Gia Đình">
+          <div>
+            <div style="font-size:0.95rem;font-weight:800;color:var(--ink-900)">Tủ Gia Đình</div>
+            <div style="font-size:0.77rem;color:var(--ink-500)">Mở toàn màn hình nhanh hơn, dùng được cả khi mất mạng</div>
+          </div>
+        </div>
+        ${noteHtml}
+        <div class="install-step-box">
+          Bấm dấu <span class="install-menu-badge">⋮</span> → <strong>Cài đặt ứng dụng / Thêm vào màn hình chính</strong> để có icon <strong>Tủ Gia Đình</strong> ngoài màn hình.
+        </div>
+        <div class="btn-row">
+          ${canOneTap ? `<button class="btn btn-primary" type="button" id="btnInstallNow">Cài đặt ngay</button>` : ''}
+          <button class="btn ${canOneTap ? 'btn-outline' : 'btn-primary'}" type="button" id="btnInstallDismiss">${canOneTap ? 'Để sau' : 'Đã hiểu'}</button>
+        </div>
+      `
+    );
+
+    const markDismissed = () => {
+      if (!markOnDismiss) return;
+      try {
+        localStorage.setItem(INSTALL_GUIDE_KEY, '1');
+      } catch (_) {}
+    };
+
+    const btnNow = document.getElementById('btnInstallNow');
+    if (btnNow) {
+      btnNow.addEventListener('click', async () => {
+        const promptEvt = state.deferredInstallPrompt;
+        if (!promptEvt) return;
+        promptEvt.prompt();
+        const choice = await promptEvt.userChoice.catch(() => null);
+        state.deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          markDismissed();
+          closeModal();
+          showToast('Đang cài Tủ Gia Đình ra màn hình chính!', 'ok');
+        }
+      });
+    }
+
+    document.getElementById('btnInstallDismiss').addEventListener('click', () => {
+      markDismissed();
+      closeModal();
+    });
   }
 
   function registerServiceWorker() {
@@ -155,6 +243,20 @@
     });
 
     els.importJsonInput.addEventListener('change', handleImportFile);
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredInstallPrompt = null;
+      try {
+        localStorage.setItem(INSTALL_GUIDE_KEY, '1');
+      } catch (_) {}
+      closeModal();
+      showToast('Đã cài Tủ Gia Đình thành app!', 'ok');
+    });
   }
 
   /* -------------------------------------------------------------------------- */
@@ -1247,6 +1349,7 @@
           <button class="btn btn-sky btn-sm" type="button" id="btnViewHistory">📜 Lịch sử (${state.history.length})</button>
           <button class="btn btn-pink btn-sm" type="button" id="btnSeedDemo">✨ Nạp dữ liệu mẫu</button>
         </div>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px" type="button" id="btnShowInstallGuide">📲 Hướng dẫn cài thành app</button>
         <button class="btn btn-outline btn-sm btn-block" style="color:var(--danger-text);border-color:rgba(227,73,114,0.35)" type="button" id="btnResetAll">🗑️ Xóa toàn bộ dữ liệu trên máy</button>
       </section>
     `;
@@ -1387,6 +1490,7 @@
     });
 
     document.getElementById('btnViewHistory').addEventListener('click', openHistoryModal);
+    document.getElementById('btnShowInstallGuide').addEventListener('click', () => openInstallGuideModal(false));
 
     document.getElementById('btnSeedDemo').addEventListener('click', () => {
       const sample = D.createSampleData();
