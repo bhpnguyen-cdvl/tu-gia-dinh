@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#9fd3f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tủ Gia Đình">
+  <title>Tủ Gia Đình</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="marble-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn hidden" id="btnBack" type="button" aria-label="Quay lại">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="brand-wrap">
+          <h1 class="topbar-title" id="topbarTitle">Tủ Gia Đình</h1>
+          <p class="topbar-subtitle" id="topbarSubtitle">Ngăn nắp từng tủ, nhớ hạn từng món</p>
+        </div>
+      </div>
+      <div class="topbar-right" id="topbarRight">
+        <button class="sync-pill hidden" id="syncStatusBtn" type="button" title="Trạng thái đồng bộ">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">Local</span>
+        </button>
+        <button class="icon-btn hidden" id="btnRelock" type="button" aria-label="Khóa lại tủ" title="Khóa lại tủ">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gentle backup reminder banner -->
+    <div class="reminder-banner hidden" id="backupBanner" role="status">
+      <div class="reminder-text">
+        <strong id="backupBannerTitle">Chưa sao lưu hôm nay</strong>
+        <span id="backupBannerSub">Có thay đổi mới trên thiết bị này.</span>
+      </div>
+      <button class="btn btn-sm btn-primary" id="btnQuickBackup" type="button">Sao lưu</button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <!-- Dynamic view rendered by app.js -->
+    </main>
+
+    <!-- Floating Action Button (contextual) -->
+    <button class="fab hidden" id="fabAdd" type="button" aria-label="Thêm món đồ">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span id="fabLabel">Thêm đồ</span>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Điều hướng chính">
+      <button class="nav-btn active" data-tab="cabinets" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 3v18M3 13h18M9 8v2M15 8v2"/></svg>
+        </span>
+        <span class="nav-label">Tủ</span>
+      </button>
+      <button class="nav-btn" data-tab="alerts" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="nav-badge hidden" id="navAlertBadge">0</span>
+        </span>
+        <span class="nav-label">Cảnh báo</span>
+      </button>
+      <button class="nav-btn" data-tab="catalog" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg>
+        </span>
+        <span class="nav-label">Danh mục</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1 1.43 1H21a2 2 0 010 4h-.09c-.66 0-1.17.4-1.51 1z"/></svg>
+        </span>
+        <span class="nav-label">Cấu hình</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal / Sheet Root -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modalSheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button class="icon-btn" id="modalClose" type="button" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden">
+
+  <script src="./js/utils.js"></script>
+  <script src="./js/defaults.js"></script>
+  <script src="./js/ocr-parser.js"></script>
+  <script src="./js/storage-idb.js"></script>
+  <script src="./js/storage-gas.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
